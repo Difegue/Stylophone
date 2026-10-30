@@ -7,8 +7,8 @@ using UIKit;
 namespace Stylophone.iOS.Helpers
 {
     /// <summary>
-    /// Visual effect view rendering Liquid Glass. Interface Builder can't set glass effects,
-    /// so use this as the custom class of a Visual Effect View and configure it through "User Defined Runtime Attributes".
+    /// Visual effect view subclass for Liquid Glass. 
+    /// IB can't set glass effects directly, so we use this as the custom class of a Visual Effect View and configure it through "User Defined Runtime Attributes".
     /// Falls back to a blur on systems without Liquid Glass.
     /// </summary>
     [Register(nameof(GlassEffectView))]
@@ -31,8 +31,8 @@ namespace Stylophone.iOS.Helpers
         public bool Clear { get; set; }
 
         /// <summary>
-        /// Opaque version of the label color, for text and glyphs on glass. Macs' label color is slightly translucent (like AppKit's),
-        /// which lets what's behind the glass show through them.
+        /// Opaque version of the label color, for text and glyphs on glass. 
+        /// On Catalyst, label color is slightly translucent, so this can be used to make it fully solid for legibility. 
         /// </summary>
         public static UIColor OpaqueLabelColor { get; } =
             UIColor.FromDynamicProvider(traits => UIColor.Label.GetResolvedColor(traits).ColorWithAlpha(1));
@@ -81,6 +81,10 @@ namespace Stylophone.iOS.Helpers
             {
                 CornerConfiguration = Capsule ? UICornerConfiguration.CreateCapsule() :
                     UICornerConfiguration.CreateUniformCorners(UICornerRadius.CreateFixed(CornerRadius));
+
+                // Clear glass follows the Reduce Transparency setting (see UpdateEffect)
+                if (Clear)
+                    UIView.Notifications.ObserveReduceTransparencyStatusDidChange((s, e) => UpdateEffect());
             }
             else
             {
@@ -94,7 +98,10 @@ namespace Stylophone.iOS.Helpers
         {
             if (OperatingSystem.IsIOSVersionAtLeast(26))
             {
-                var glass = UIGlassEffect.Create(Clear ? UIGlassEffectStyle.Clear : UIGlassEffectStyle.Regular);
+                // With Reduce Transparency, clear/fully transparent glass is bugged and gets a dark backing even in light mode.
+                // Swap to regular glass in that case, which does follow theming correctly. 
+                var isClear = Clear && !UIAccessibility.IsReduceTransparencyEnabled;
+                var glass = UIGlassEffect.Create(isClear ? UIGlassEffectStyle.Clear : UIGlassEffectStyle.Regular);
                 glass.Interactive = Interactive;
                 glass.TintColor = _glassTintColor;
                 Effect = glass;
