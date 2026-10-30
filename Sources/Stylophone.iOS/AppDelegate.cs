@@ -8,6 +8,7 @@ using Stylophone.Common.Interfaces;
 using Stylophone.Common.Services;
 using Stylophone.Common.ViewModels;
 using System.Threading.Tasks;
+using Stylophone.iOS.Helpers;
 using Stylophone.iOS.Services;
 using Stylophone.iOS.ViewModels;
 using Sentry;
@@ -68,6 +69,10 @@ namespace Stylophone.iOS
             // The app-wide notifications are still posted though, so use those to keep our events app-wide.
             _willResignActiveObserver = UIApplication.Notifications.ObserveWillResignActive((s, e) => ApplicationWillResign?.Invoke(this, EventArgs.Empty));
             _didBecomeActiveObserver = UIApplication.Notifications.ObserveDidBecomeActive((s, e) => ApplicationWillBecomeActive?.Invoke(this, EventArgs.Empty));
+
+            // Before local playback can create a LibVLC instance
+            if (OperatingSystem.IsMacCatalyst())
+                MacLibVLCHelper.Load();
 
             // Override point for customization after application launch
             Task.Run(async () => await InitializeApplicationAsync());
