@@ -37,6 +37,12 @@ namespace Stylophone.iOS
         private NSObject _willResignActiveObserver;
         private NSObject _didBecomeActiveObserver;
 
+        // With the UIScene lifecycle, the main window only appears after FinishedLaunching (see SceneDelegate).
+        // Without a server to connect to, startup gets to its UI work before that.
+        private readonly TaskCompletionSource _mainWindowShown = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public void OnMainWindowShown() => _mainWindowShown.TrySetResult();
+
         public UIColor AppColor => UIColor.FromDynamicProvider((traitCollection) =>
         {
             var darkColor = UIColor.FromRGB(204, 172, 128);
@@ -129,14 +135,9 @@ namespace Stylophone.iOS
             Ioc.Default.GetRequiredService<AlbumArtService>().Initialize();
             Ioc.Default.GetRequiredService<NowPlayingService>().Initialize();
 
-            await Ioc.Default.GetRequiredService<IDispatcherService>().ExecuteOnUIThreadAsync(async () =>
-            {
-                var theme = storageService.GetValue<string>(nameof(SettingsViewModel.ElementTheme));
-                Enum.TryParse(theme, out Theme elementTheme);
-                await Ioc.Default.GetRequiredService<IInteropService>().SetThemeAsync(elementTheme);
-
-                await Ioc.Default.GetRequiredService<IDialogService>().ShowFirstRunDialogIfAppropriateAsync();
-            });
+            // Windows get the saved theme when they're created, but the first run dialog needs the main window to be up
+            await _mainWindowShown.Task;
+            await Ioc.Default.GetRequiredService<IDialogService>().ShowFirstRunDialogIfAppropriateAsync();
 
             _ = Task.Run(async () =>
             {

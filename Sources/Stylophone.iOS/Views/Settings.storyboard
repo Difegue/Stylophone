@@ -403,6 +403,40 @@
                                     </tableViewCell>
                                 </cells>
                             </tableViewSection>
+                            <tableViewSection headerTitle="Personalization" id="Thm-Sc-n01">
+                                <cells>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" rowHeight="43" id="Thm-Cl-l01">
+                                        <rect key="frame" x="20" y="952.66665649414062" width="353" height="43"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="left" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="Thm-Cl-l01" id="Thm-Cv-w01">
+                                            <rect key="frame" x="0.0" y="0.0" width="353" height="43"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="SettingsTheme" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Thm-Lb-l01" customClass="LocalizedLabel">
+                                                    <rect key="frame" x="16" y="11.333333333333334" width="110" height="20.333333333333329"/>
+                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                    <userDefinedRuntimeAttributes>
+                                                        <userDefinedRuntimeAttribute type="string" keyPath="stringIdentifier" value="SettingsTheme"/>
+                                                    </userDefinedRuntimeAttributes>
+                                                </label>
+                                                <button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" contentHorizontalAlignment="trailing" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Thm-Bt-n01">
+                                                    <rect key="frame" x="193" y="4" width="140" height="35"/>
+                                                    <state key="normal" title="SettingsThemeDefault"/>
+                                                </button>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="Thm-Lb-l01" firstAttribute="leading" secondItem="Thm-Cv-w01" secondAttribute="leadingMargin" id="Thm-c1-001"/>
+                                                <constraint firstItem="Thm-Lb-l01" firstAttribute="centerY" secondItem="Thm-Cv-w01" secondAttribute="centerY" id="Thm-c2-002"/>
+                                                <constraint firstAttribute="trailing" secondItem="Thm-Bt-n01" secondAttribute="trailing" constant="20" symbolic="YES" id="Thm-c3-003"/>
+                                                <constraint firstItem="Thm-Bt-n01" firstAttribute="centerY" secondItem="Thm-Cv-w01" secondAttribute="centerY" id="Thm-c4-004"/>
+                                                <constraint firstItem="Thm-Bt-n01" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Thm-Lb-l01" secondAttribute="trailing" constant="8" symbolic="YES" id="Thm-c5-005"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+                                </cells>
+                            </tableViewSection>
                             <tableViewSection headerTitle="Analytics" footerTitle="Those settings will apply on restart." id="MQa-yC-g8z">
                                 <cells>
                                     <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" id="XQB-QV-eAK">
@@ -558,6 +592,7 @@
                         <outlet property="ServerOutputsTable" destination="Zm5-hy-gFk" id="dpQ-HI-0uL"/>
                         <outlet property="ServerPasswordField" destination="qbR-MO-Ezi" id="QBd-HC-nCM"/>
                         <outlet property="ServerPortField" destination="bvW-sX-4OV" id="Jn9-4V-OpV"/>
+                        <outlet property="ThemeButton" destination="Thm-Bt-n01" id="Thm-Ou-t01"/>
                         <outlet property="UpdateDatabaseButton" destination="hyY-4h-Tw9" id="vZx-Ps-MDw"/>
                         <outlet property="VersionLabel" destination="S9J-vI-2yP" id="MkN-hz-uaq"/>
                     </connections>

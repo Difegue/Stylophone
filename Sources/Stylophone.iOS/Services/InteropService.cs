@@ -39,21 +39,43 @@ namespace Stylophone.iOS.Services
 
         public Task SetThemeAsync(Theme theme)
         {
-            var keyWindow = GetKeyWindow();
-
-            switch (theme)
+            // Settings changes come in from a background thread
+            UIApplication.SharedApplication.InvokeOnMainThread(() =>
             {
-                case Theme.Dark:
-                    keyWindow.OverrideUserInterfaceStyle = UIUserInterfaceStyle.Dark;
-                    return Task.CompletedTask;
-                case Theme.Light:
-                    keyWindow.OverrideUserInterfaceStyle = UIUserInterfaceStyle.Light;
-                    return Task.CompletedTask;
-                default:
-                    keyWindow.OverrideUserInterfaceStyle = UIUserInterfaceStyle.Unspecified;
-                    return Task.CompletedTask;
-            }
+                // Album/playlist windows follow the theme too
+                var windows = UIApplication.SharedApplication.ConnectedScenes.ToArray()
+                    .Select(scene => scene.Delegate switch
+                    {
+                        SceneDelegate main => main.Window,
+                        DetailSceneDelegate detail => detail.Window,
+                        _ => null
+                    })
+                    .OfType<UIWindow>();
+
+                foreach (var window in windows)
+                    ApplyTheme(window, theme);
+            });
+
+            return Task.CompletedTask;
         }
+
+        /// <summary>
+        /// Give a new window the theme picked in settings. Call it before the window shows to avoid a flash of the system theme.
+        /// </summary>
+        public static void ApplySavedTheme(UIWindow window)
+        {
+            var savedTheme = Ioc.Default.GetRequiredService<IApplicationStorageService>().GetValue<string>(nameof(SettingsViewModel.ElementTheme));
+            Enum.TryParse(savedTheme, out Theme theme);
+            ApplyTheme(window, theme);
+        }
+
+        private static void ApplyTheme(UIWindow window, Theme theme) =>
+            window.OverrideUserInterfaceStyle = theme switch
+            {
+                Theme.Dark => UIUserInterfaceStyle.Dark,
+                Theme.Light => UIUserInterfaceStyle.Light,
+                _ => UIUserInterfaceStyle.Unspecified
+            };
 
         public SKColor GetAccentColor()
         {

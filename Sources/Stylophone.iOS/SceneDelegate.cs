@@ -56,10 +56,13 @@ namespace Stylophone.iOS
                 TintColor = appDelegate.AppColor
             };
 
+            InteropService.ApplySavedTheme(Window);
+
             appDelegate.Window = Window;
             appDelegate.RootViewController = Window.RootViewController as UISplitViewController;
 
             Window.MakeKeyAndVisible();
+            appDelegate.OnMainWindowShown();
         }
 
         // Sessions can only be destroyed once their scene is connected: requests fail for disconnected ones

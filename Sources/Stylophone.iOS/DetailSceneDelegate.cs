@@ -133,6 +133,7 @@ namespace Stylophone.iOS
                 RootViewController = new UINavigationController(content),
                 TintColor = appDelegate.AppColor
             };
+            InteropService.ApplySavedTheme(Window);
             Window.MakeKeyAndVisible();
 
             // Restored windows can be reconnected at launch, before we're connected to the server.

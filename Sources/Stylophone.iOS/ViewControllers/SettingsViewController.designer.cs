@@ -61,6 +61,9 @@ namespace Stylophone.iOS.ViewControllers
 		UIKit.UITextField ServerPortField { get; set; }
 
 		[Outlet]
+		UIKit.UIButton ThemeButton { get; set; }
+
+		[Outlet]
 		UIKit.UIButton UpdateDatabaseButton { get; set; }
 
 		[Outlet]
@@ -141,6 +144,11 @@ namespace Stylophone.iOS.ViewControllers
 			if (ServerPortField != null) {
 				ServerPortField.Dispose ();
 				ServerPortField = null;
+			}
+
+			if (ThemeButton != null) {
+				ThemeButton.Dispose ();
+				ThemeButton = null;
 			}
 
 			if (UpdateDatabaseButton != null) {
