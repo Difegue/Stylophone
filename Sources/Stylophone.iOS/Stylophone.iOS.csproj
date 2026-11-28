@@ -8,14 +8,19 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>true</ImplicitUsings>
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
-    <!-- Mac app bundles are named after this instead of the assembly, and the Dock and Finder show the bundle's name -->
-    <ApplicationTitle>Stylophone</ApplicationTitle>
+    <!-- Use "Stylophone.app" instead of "Stylophone.iOS.app" - Don't do it for Debug however since Rider isn't aware of the bundle rename -->
+    <ApplicationTitle Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">Stylophone</ApplicationTitle>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <UseHardenedRuntime>true</UseHardenedRuntime>
+    <CodesignEntitlements>Entitlements.MacCatalyst.plist</CodesignEntitlements>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <CreatePackage>false</CreatePackage>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <CreatePackage>false</CreatePackage>
+    <CodesignKey>iPhone Distribution</CodesignKey>
   </PropertyGroup>
   <ItemGroup>
     <Compile Update="ViewControllers\SidebarViewController.designer.cs">

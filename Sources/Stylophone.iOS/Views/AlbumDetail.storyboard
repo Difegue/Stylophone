@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25079.1" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="1fc-s7-Vf3">
-    <device id="retina6_12" orientation="portrait" appearance="light"/>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25098" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="1fc-s7-Vf3">
+    <device id="iPad13_0rounded" orientation="portrait" layout="fullscreen" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25059"/>
-        <capability name="Image references" minToolsVersion="12.0"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25073"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -14,7 +13,7 @@
             <objects>
                 <tableViewController id="1fc-s7-Vf3" customClass="AlbumDetailViewController" sceneMemberID="viewController">
                     <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="28" sectionFooterHeight="28" id="sK8-PI-xkz">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <rect key="frame" x="0.0" y="0.0" width="1032" height="1376"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <view key="tableHeaderView" contentMode="scaleToFill" id="Ien-pd-BzG" userLabel="Header">
@@ -25,13 +24,13 @@
                                     <rect key="frame" x="0.0" y="-468" width="393" height="764"/>
                                 </imageView>
                                 <visualEffectView opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="UQO-sY-fPh">
-                                    <rect key="frame" x="0.0" y="0.0" width="393" height="296"/>
+                                    <rect key="frame" x="0.0" y="-468" width="393" height="764"/>
                                     <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" id="7BL-7I-F9f">
-                                        <rect key="frame" x="0.0" y="0.0" width="393" height="296"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="764"/>
                                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                         <subviews>
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="bottom" horizontalHuggingPriority="251" verticalCompressionResistancePriority="754" text="..." lineBreakMode="wordWrap" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsLetterSpacingToFitWidth="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Log-9b-hFE">
-                                                <rect key="frame" x="16" y="16" width="353" height="0.0"/>
+                                                <rect key="frame" x="24" y="699.66666666666663" width="337" height="0.0"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" id="hTt-H0-Cmp"/>
                                                 </constraints>
@@ -50,7 +49,7 @@
                                                 </variation>
                                             </label>
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="253" verticalCompressionResistancePriority="753" text="..." lineBreakMode="wordWrap" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsLetterSpacingToFitWidth="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="rkW-qh-zOp">
-                                                <rect key="frame" x="16" y="169" width="345" height="24"/>
+                                                <rect key="frame" x="24" y="699.66666666666663" width="329" height="24"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="16" id="05H-fG-OA0"/>
                                                 </constraints>
@@ -62,19 +61,19 @@
                                                 </variation>
                                             </label>
                                             <view contentMode="scaleToFill" verticalHuggingPriority="240" verticalCompressionResistancePriority="700" translatesAutoresizingMaskIntoConstraints="NO" id="a01-rU-PtU" userLabel="Padding View">
-                                                <rect key="frame" x="16" y="193" width="357" height="1"/>
+                                                <rect key="frame" x="24" y="723.66666666666663" width="361" height="1"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" constant="1" id="rqD-ya-Cv7"/>
                                                 </constraints>
                                             </view>
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="253" verticalCompressionResistancePriority="752" text="..." textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="IeP-xT-9BP">
-                                                <rect key="frame" x="16" y="194" width="361" height="0.0"/>
+                                                <rect key="frame" x="24" y="728.66666666666674" width="345" height="19.333333333333371"/>
                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleCallout"/>
                                                 <nil key="textColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="lb2-ij-LhO" userLabel="Art Container">
-                                                <rect key="frame" x="0.0" y="272" width="0.0" height="0.0"/>
+                                                <rect key="frame" x="8" y="740" width="0.0" height="0.0"/>
                                                 <subviews>
                                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="AlbumPlaceholder" translatesAutoresizingMaskIntoConstraints="NO" id="THl-lR-HjL" userLabel="Album Art"/>
                                                     <activityIndicatorView hidden="YES" opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" hidesWhenStopped="YES" style="large" translatesAutoresizingMaskIntoConstraints="NO" id="kVT-2L-49m">
@@ -103,21 +102,21 @@
                                             <constraint firstItem="lb2-ij-LhO" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="7BL-7I-F9f" secondAttribute="leadingMargin" constant="32" id="1y5-tq-8fJ"/>
                                             <constraint firstItem="lb2-ij-LhO" firstAttribute="leading" secondItem="7BL-7I-F9f" secondAttribute="leadingMargin" id="4EZ-SO-Lvz"/>
                                             <constraint firstAttribute="trailingMargin" secondItem="IeP-xT-9BP" secondAttribute="trailing" constant="16" id="7RD-dm-Co6"/>
+                                            <constraint firstItem="IeP-xT-9BP" firstAttribute="top" secondItem="a01-rU-PtU" secondAttribute="bottom" constant="8" symbolic="YES" id="Jxv-Rd-d8R">
+                                                <variation key="heightClass=regular-widthClass=compact" constant="4"/>
+                                            </constraint>
+                                            <constraint firstItem="rkW-qh-zOp" firstAttribute="top" secondItem="Log-9b-hFE" secondAttribute="bottom" constant="8" symbolic="YES" id="Kkz-A3-b2R">
+                                                <variation key="widthClass=compact" constant="0.0"/>
+                                            </constraint>
+                                            <constraint firstAttribute="trailingMargin" secondItem="Log-9b-hFE" secondAttribute="trailing" constant="24" id="MLv-T0-Xed"/>
+                                            <constraint firstItem="rkW-qh-zOp" firstAttribute="leading" secondItem="lb2-ij-LhO" secondAttribute="trailing" constant="16" id="VtX-rZ-6PY"/>
+                                            <constraint firstItem="lb2-ij-LhO" firstAttribute="leading" relation="lessThanOrEqual" secondItem="7BL-7I-F9f" secondAttribute="leadingMargin" constant="64" id="VzG-Hu-nHa"/>
+                                            <constraint firstAttribute="trailingMargin" secondItem="rkW-qh-zOp" secondAttribute="trailing" constant="32" id="WuO-hr-v7J"/>
+                                            <constraint firstItem="Log-9b-hFE" firstAttribute="leading" secondItem="lb2-ij-LhO" secondAttribute="trailing" constant="16" id="Zd2-Rc-XcR"/>
                                             <constraint firstAttribute="bottom" secondItem="IeP-xT-9BP" secondAttribute="bottom" constant="24" id="hBt-If-Btm">
                                                 <variation key="heightClass=compact" constant="12"/>
                                                 <variation key="heightClass=regular-widthClass=compact" constant="16"/>
                                             </constraint>
-                                            <constraint firstItem="IeP-xT-9BP" firstAttribute="top" secondItem="a01-rU-PtU" secondAttribute="bottom" constant="8" symbolic="YES" id="Jxv-Rd-d8R">
-                                                <variation key="heightClass=regular-widthClass=compact" constant="4"/>
-                                            </constraint>
-                                            <constraint firstItem="rkW-qh-zOp" firstAttribute="leading" secondItem="lb2-ij-LhO" secondAttribute="trailing" constant="16" id="VtX-rZ-6PY"/>
-                                            <constraint firstItem="Log-9b-hFE" firstAttribute="leading" secondItem="lb2-ij-LhO" secondAttribute="trailing" constant="16" id="Zd2-Rc-XcR"/>
-                                            <constraint firstAttribute="trailingMargin" secondItem="Log-9b-hFE" secondAttribute="trailing" constant="24" id="MLv-T0-Xed"/>
-                                            <constraint firstItem="rkW-qh-zOp" firstAttribute="top" secondItem="Log-9b-hFE" secondAttribute="bottom" constant="8" symbolic="YES" id="Kkz-A3-b2R">
-                                                <variation key="widthClass=compact" constant="0.0"/>
-                                            </constraint>
-                                            <constraint firstItem="lb2-ij-LhO" firstAttribute="leading" relation="lessThanOrEqual" secondItem="7BL-7I-F9f" secondAttribute="leadingMargin" constant="64" id="VzG-Hu-nHa"/>
-                                            <constraint firstAttribute="trailingMargin" secondItem="rkW-qh-zOp" secondAttribute="trailing" constant="32" id="WuO-hr-v7J"/>
                                             <constraint firstItem="a01-rU-PtU" firstAttribute="leading" secondItem="lb2-ij-LhO" secondAttribute="trailing" constant="16" id="jBp-jQ-4EQ"/>
                                             <constraint firstItem="a01-rU-PtU" firstAttribute="top" secondItem="rkW-qh-zOp" secondAttribute="bottom" constant="8" symbolic="YES" id="kD5-NI-FPw">
                                                 <variation key="heightClass=compact-widthClass=compact" constant="0.0"/>
@@ -154,12 +153,12 @@
                             <constraints>
                                 <constraint firstItem="UQO-sY-fPh" firstAttribute="top" secondItem="Ien-pd-BzG" secondAttribute="top" constant="-468" id="5L2-9K-GeS"/>
                                 <constraint firstAttribute="bottom" secondItem="UQO-sY-fPh" secondAttribute="bottom" id="8RM-u4-aHy"/>
-                                <constraint firstItem="lb2-ij-LhO" firstAttribute="top" relation="greaterThanOrEqual" secondItem="Ien-pd-BzG" secondAttribute="top" constant="16" id="hTp-Ar-Top"/>
-                                <constraint firstItem="rkW-qh-zOp" firstAttribute="top" relation="greaterThanOrEqual" secondItem="Ien-pd-BzG" secondAttribute="top" constant="16" id="hTp-Lb-Top"/>
-                                <constraint firstItem="Log-9b-hFE" firstAttribute="top" relation="greaterThanOrEqual" secondItem="Ien-pd-BzG" secondAttribute="top" constant="16" id="hTp-Tt-Top"/>
                                 <constraint firstAttribute="trailing" secondItem="QFY-Ts-zzn" secondAttribute="trailing" id="8Un-IP-oeI"/>
                                 <constraint firstItem="UQO-sY-fPh" firstAttribute="leading" secondItem="Ien-pd-BzG" secondAttribute="leading" id="B2U-Kk-gx8"/>
                                 <constraint firstItem="QFY-Ts-zzn" firstAttribute="leading" secondItem="Ien-pd-BzG" secondAttribute="leading" id="GIb-qD-G5Y"/>
+                                <constraint firstItem="lb2-ij-LhO" firstAttribute="top" relation="greaterThanOrEqual" secondItem="Ien-pd-BzG" secondAttribute="top" constant="16" id="hTp-Ar-Top"/>
+                                <constraint firstItem="rkW-qh-zOp" firstAttribute="top" relation="greaterThanOrEqual" secondItem="Ien-pd-BzG" secondAttribute="top" constant="16" id="hTp-Lb-Top"/>
+                                <constraint firstItem="Log-9b-hFE" firstAttribute="top" relation="greaterThanOrEqual" secondItem="Ien-pd-BzG" secondAttribute="top" constant="16" id="hTp-Tt-Top"/>
                                 <constraint firstAttribute="bottom" secondItem="QFY-Ts-zzn" secondAttribute="bottom" id="lHb-ut-X4D"/>
                                 <constraint firstAttribute="trailing" secondItem="UQO-sY-fPh" secondAttribute="trailing" id="w04-Oa-P0Z"/>
                                 <constraint firstItem="QFY-Ts-zzn" firstAttribute="top" secondItem="Ien-pd-BzG" secondAttribute="top" constant="-468" id="z36-pq-Qi6"/>
@@ -279,8 +278,8 @@
                         <outlet property="AlbumArt" destination="THl-lR-HjL" id="Fy6-MD-w5a"/>
                         <outlet property="AlbumArtLoadingIndicator" destination="kVT-2L-49m" id="Wq0-O8-bOm"/>
                         <outlet property="AlbumArtists" destination="rkW-qh-zOp" id="OOA-wv-7KH"/>
-                        <outlet property="AlbumTrackInfo" destination="IeP-xT-9BP" id="ekQ-op-Mm3"/>
                         <outlet property="AlbumTitle" destination="Log-9b-hFE" id="GWq-9M-V3g"/>
+                        <outlet property="AlbumTrackInfo" destination="IeP-xT-9BP" id="ekQ-op-Mm3"/>
                         <outlet property="ArtContainer" destination="lb2-ij-LhO" id="G0J-SH-7Vx"/>
                         <outlet property="BackgroundArt" destination="QFY-Ts-zzn" id="KNs-dS-dMc"/>
                         <outlet property="EmptyView" destination="CUs-gg-W4g" id="Ru5-ky-m9L"/>
@@ -297,7 +296,7 @@
         <image name="PlaceholderAlbum" width="466" height="466"/>
         <image name="waveform" catalog="system" width="121" height="128"/>
         <systemColor name="secondaryLabelColor">
-            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.23529411759999999" green="0.23529411759999999" blue="0.26274509800000001" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
