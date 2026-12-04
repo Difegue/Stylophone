@@ -3,9 +3,11 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:WindowsStateTriggers="using:WindowsStateTriggers"
+    xmlns:behaviors="using:Stylophone.Behaviors"
     xmlns:controls="using:CommunityToolkit.WinUI.Converters"
     xmlns:converters="using:CommunityToolkit.WinUI.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:interactivity="using:Microsoft.Xaml.Interactivity"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:ui="using:CommunityToolkit.WinUI"
     xmlns:strings="using:Stylophone.Localization.Strings"
@@ -309,16 +311,16 @@
                     Grid.Column="1"
                     Margin="16,8,16,0"
                     ManipulationMode="All"
-                    ManipulationStarting="{x:Bind PlaybackViewModel.OnPlayingSliderMoving}"
-                    GettingFocus="{x:Bind PlaybackViewModel.OnPlayingSliderMoving}"
-                    PointerCaptureLost="{x:Bind PlaybackViewModel.OnPlayingSliderChange}"
-                    LosingFocus="{x:Bind PlaybackViewModel.OnPlayingSliderChange}"
                     ThumbToolTipValueConverter="{StaticResource SliderValueConverter}"
                     AutomationProperties.Name="{x:Bind strings:Resources.SongPlaybackLabel}"
                     AutomationProperties.FullDescription="{x:Bind PlaybackViewModel.CurrentTimeValue, Converter={StaticResource SliderValueConverter}}"
                     Visibility="{x:Bind PlaybackViewModel.IsTrackInfoAvailable, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                     Value="{x:Bind PlaybackViewModel.CurrentTimeValue, Mode=TwoWay}"
-                    Maximum="{x:Bind PlaybackViewModel.MaxTimeValue, Mode=OneWay}" />
+                    Maximum="{x:Bind PlaybackViewModel.MaxTimeValue, Mode=OneWay}">
+                    <interactivity:Interaction.Behaviors>
+                        <behaviors:PlaybackSliderBehavior />
+                    </interactivity:Interaction.Behaviors>
+                </Slider>
 
                 <ProgressBar
                     x:Name="LoadingBar"

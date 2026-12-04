@@ -179,6 +179,7 @@
     <Compile Include="Activation\ProtocolActivationHandler.cs" />
     <Compile Include="Behaviors\AlternatingListViewBehavior.cs" />
     <Compile Include="Behaviors\ListViewBehavior.cs" />
+    <Compile Include="Behaviors\PlaybackSliderBehavior.cs" />
     <Compile Include="Behaviors\TreeViewCollapseBehavior.cs" />
     <Compile Include="Converters\DoubleToThicknessConverter.cs" />
     <Compile Include="Converters\SkiaConverters.cs" />

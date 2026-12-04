@@ -470,20 +470,25 @@ namespace Stylophone.Common.ViewModels
         private bool _isUserMovingSlider = false;
         public void OnPlayingSliderMoving()
         {
+            // Prevent updates from the server
             _isUserMovingSlider = true;
         }
 
         public async void OnPlayingSliderChange()
         {
             if (CurrentTrack == null)
+            {
+                // No track, return early. Also reset the flag to ensure server updates work if a track loads in
+                _isUserMovingSlider = false;
                 return;
+            }
 
             // Update TimeListened/Remaining manually according to the new slider position
             var remainingTime = _mpdService.CurrentStatus.Duration.Subtract(TimeSpan.FromSeconds(CurrentTimeValue));
             TimeListened = Miscellaneous.FormatTimeString(CurrentTimeValue * 1000);
             TimeRemaining = "-" + Miscellaneous.FormatTimeString(remainingTime.TotalMilliseconds);
 
-            // Set the track position
+            // Set the track position on the server w/ seekcur
             CurrentTimeValue = Math.Round(CurrentTimeValue); // Fractional values don't seem to work well on iOS
             await _mpdService.SafelySendCommandAsync(new SeekCurCommand(CurrentTimeValue));
 
