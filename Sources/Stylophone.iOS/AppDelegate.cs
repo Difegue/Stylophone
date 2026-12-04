@@ -8,6 +8,7 @@ using Stylophone.Common.Interfaces;
 using Stylophone.Common.Services;
 using Stylophone.Common.ViewModels;
 using System.Threading.Tasks;
+using Stylophone.iOS.Helpers;
 using Stylophone.iOS.Services;
 using Stylophone.iOS.ViewModels;
 using Sentry;
@@ -25,13 +26,22 @@ namespace Stylophone.iOS
     {
         public IServiceProvider Services { get; }
 
-        [Export("window")]
+        // Main window, owned by the main scene (see SceneDelegate)
         public UIWindow Window { get; set; }
 
         public event EventHandler<EventArgs> ApplicationWillResign;
         public event EventHandler<EventArgs> ApplicationWillBecomeActive;
 
         public UISplitViewController RootViewController { get; set; }
+
+        private NSObject _willResignActiveObserver;
+        private NSObject _didBecomeActiveObserver;
+
+        // With the UIScene lifecycle, the main window only appears after FinishedLaunching (see SceneDelegate).
+        // Without a server to connect to, startup gets to its UI work before that.
+        private readonly TaskCompletionSource _mainWindowShown = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public void OnMainWindowShown() => _mainWindowShown.TrySetResult();
 
         public UIColor AppColor => UIColor.FromDynamicProvider((traitCollection) =>
         {
@@ -61,25 +71,29 @@ namespace Stylophone.iOS
             AVAudioSession.SharedInstance().SetCategory(AVAudioSessionCategory.Playback);
             //AVAudioSession.SharedInstance().SetPrefersNoInterruptionsFromSystemAlerts(true, out _);
 
+            // With the UIScene lifecycle, activation events go to the scene delegates instead of the app delegate.
+            // The app-wide notifications are still posted though, so use those to keep our events app-wide.
+            _willResignActiveObserver = UIApplication.Notifications.ObserveWillResignActive((s, e) => ApplicationWillResign?.Invoke(this, EventArgs.Empty));
+            _didBecomeActiveObserver = UIApplication.Notifications.ObserveDidBecomeActive((s, e) => ApplicationWillBecomeActive?.Invoke(this, EventArgs.Empty));
+
+            // Before local playback can create a LibVLC instance
+            if (OperatingSystem.IsMacCatalyst())
+                MacLibVLCHelper.Load();
+
             // Override point for customization after application launch
             Task.Run(async () => await InitializeApplicationAsync());
-
-            RootViewController = Window.RootViewController as UISplitViewController;
-            Window.TintColor = AppColor;
 
             return true;
         }
 
-        [Export("applicationWillResignActive:")]
-        public void OnResignActivation(UIApplication application)
+        [Export("application:configurationForConnectingSceneSession:options:")]
+        public UISceneConfiguration GetConfiguration(UIApplication application, UISceneSession connectingSceneSession, UISceneConnectionOptions options)
         {
-            ApplicationWillResign?.Invoke(this, EventArgs.Empty);
-        }
+            // Album/playlist windows requested through INavigationService.ShowInSeparateWindowAsync carry a matching user activity
+            var configurationName = DetailSceneDelegate.CanHandle(options.UserActivities) ?
+                DetailSceneDelegate.ConfigurationName : SceneDelegate.ConfigurationName;
 
-        [Export("applicationDidBecomeActive:")]
-        public void OnActivated(UIApplication application)
-        {
-            ApplicationWillBecomeActive?.Invoke(this, EventArgs.Empty);
+            return new UISceneConfiguration(configurationName, connectingSceneSession.Role);
         }
 
         public override void BuildMenu(IUIMenuBuilder builder)
@@ -121,14 +135,9 @@ namespace Stylophone.iOS
             Ioc.Default.GetRequiredService<AlbumArtService>().Initialize();
             Ioc.Default.GetRequiredService<NowPlayingService>().Initialize();
 
-            await Ioc.Default.GetRequiredService<IDispatcherService>().ExecuteOnUIThreadAsync(async () =>
-            {
-                var theme = storageService.GetValue<string>(nameof(SettingsViewModel.ElementTheme));
-                Enum.TryParse(theme, out Theme elementTheme);
-                await Ioc.Default.GetRequiredService<IInteropService>().SetThemeAsync(elementTheme);
-
-                await Ioc.Default.GetRequiredService<IDialogService>().ShowFirstRunDialogIfAppropriateAsync();
-            });
+            // Windows get the saved theme when they're created, but the first run dialog needs the main window to be up
+            await _mainWindowShown.Task;
+            await Ioc.Default.GetRequiredService<IDialogService>().ShowFirstRunDialogIfAppropriateAsync();
 
             _ = Task.Run(async () =>
             {
@@ -153,7 +162,7 @@ namespace Stylophone.iOS
                 SentrySdk.ConfigureScope(scope =>
                 {
                     scope.Release = assembly.Version.ToString();
-                    scope.SetTag("total_launch_count", launchCount);
+                    scope.SetTag("total_launch_count", launchCount.ToString());
                 });
 
                 SentrySdk.CaptureMessage($"{assembly.Name} - {assembly.Version} ");

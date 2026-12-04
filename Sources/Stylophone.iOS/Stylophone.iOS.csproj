@@ -1,17 +1,26 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0-ios;net8.0-maccatalyst</TargetFrameworks>
-    <!--RuntimeIdentifiers>maccatalyst-arm64;maccatalyst-x64</RuntimeIdentifiers-->
+    <TargetFrameworks>net10.0-ios26.5;net10.0-maccatalyst26.5</TargetFrameworks>
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+    <!-- Mac release builds are universal. Only set for the Mac Catalyst target: restoring the iOS one fails on these runtimes -->
+    <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">maccatalyst-arm64;maccatalyst-x64</RuntimeIdentifiers>
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>true</ImplicitUsings>
     <SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
+    <!-- Use "Stylophone.app" instead of "Stylophone.iOS.app" - Don't do it for Debug however since Rider isn't aware of the bundle rename -->
+    <ApplicationTitle Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">Stylophone</ApplicationTitle>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <UseHardenedRuntime>true</UseHardenedRuntime>
+    <CodesignEntitlements>Entitlements.MacCatalyst.plist</CodesignEntitlements>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <CreatePackage>false</CreatePackage>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <CreatePackage>false</CreatePackage>
+    <CodesignKey>iPhone Distribution</CodesignKey>
   </PropertyGroup>
   <ItemGroup>
     <Compile Update="ViewControllers\SidebarViewController.designer.cs">
@@ -66,10 +75,57 @@
   <ItemGroup>
     <PackageReference Include="Xamarin.Essentials" Version="1.8.1" />
     <PackageReference Include="SkiaSharp.Views" Version="2.88.8" />
-	<PackageReference Include="Sentry" Version="5.0.0"/>
+	  <PackageReference Include="Sentry" Version="5.0.0"/>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
 	  <PackageReference Include="VideoLAN.LibVLC.iOS" Version="3.3.18" />
     <PackageReference Include="MpcNET" Version="1.6.6" />
+  </ItemGroup>
+  <!-- We need to load the macOS version of LibVLC for Catalyst. (see MacLibVLCHelper).
+       That package's targets only cover .NET for macOS, so we have to copy the libs in manually. -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <PackageReference Include="VideoLAN.LibVLC.Mac" Version="3.1.3.2" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
+    <None Include="$(PkgVideoLAN_LibVLC_Mac)/build/macos/osx-arm64/**/*" Condition="'$(PkgVideoLAN_LibVLC_Mac)' != '' And '$(RuntimeIdentifier)' == 'maccatalyst-arm64'"
+          Link="libvlc/osx-arm64/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" PublishFolderType="Assembly" Visible="false" />
+    <None Include="$(PkgVideoLAN_LibVLC_Mac)/build/macos/osx-x64/**/*" Condition="'$(PkgVideoLAN_LibVLC_Mac)' != '' And '$(RuntimeIdentifier)' == 'maccatalyst-x64'"
+          Link="libvlc/osx-x64/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" PublishFolderType="Assembly" Visible="false" />
+
+    <!-- Stylophone only uses LibVLC for local playback, so we can strip out all the plugins that are not needed for that to save on app size. 
+         This could probably also be done for the Windows version... -->
+    <!-- FFmpeg and video decoding -->
+    <LibVLCUnusedPlugin Include="avcodec;swscale;aom;dav1d;vpx;theora;videotoolbox;rawvideo;cdg;jpeg;png;oggspots;
+                                 packetizer_av1;packetizer_dirac;packetizer_h264;packetizer_hevc;packetizer_mpeg4video;packetizer_mpegvideo;packetizer_vc1" />
+    <!-- Video demuxers -->
+    <LibVLCUnusedPlugin Include="avi;diracsys;h26x;mjpeg;mpgv;nsv;nuv;ps;pva;rawdv;rawvid;ty;vc1;demux_cdg;image" />
+    <!-- Video output and conversion -->
+    <LibVLCUnusedPlugin Include="vout_macosx;caopengllayer;glconv_cvpx;cvpx;flaschen;vdummy;yuv;chain;scale;grey_yuv;rv32;yuvp;
+                                 i420_10_p010;i420_nv12;i420_rgb;i420_rgb_mmx;i420_rgb_sse2;i420_yuy2;i420_yuy2_mmx;i420_yuy2_sse2;
+                                 i422_i420;i422_yuy2;i422_yuy2_mmx;i422_yuy2_sse2;yuy2_i420;yuy2_i422" />
+    <!-- Video filters and visualizations -->
+    <LibVLCUnusedPlugin Include="alphamask;anaglyph;antiflicker;ball;blend;blendbench;bluescreen;canvas;ci_filters;clone;colorthres;croppadd;
+                                 deinterlace;dynamicoverlay;edgedetection;erase;extract;fps;freeze;gaussianblur;gradfun;gradient;grain;hqdn3d;invert;
+                                 magnify;mirror;mosaic;motionblur;motiondetect;oldmovie;posterize;psychedelic;puzzle;remoteosd;ripple;rss;
+                                 scene;sepia;sharpen;transform;vhs;wall;wave;audiobargraph_a;audiobargraph_v;goom;visual" />
+    <!-- Subtitles and text -->
+    <LibVLCUnusedPlugin Include="libass;freetype;tdummy;nsspeechsynthesizer;cc;cvdsub;dvbsub;kate;scte18;scte27;spudec;stl;demux_stl;
+                                 subsdec;subsdelay;substx3g;subsusf;svcdsub;telx;textst;timecode;ttml;vobsub;webvtt;zvbi" />
+    <!-- Stream output, encoders and dumps -->
+    <LibVLCUnusedPlugin Include="stream_out_autodel;stream_out_bridge;stream_out_chromaprint;stream_out_chromecast;stream_out_delay;stream_out_description;
+                                 stream_out_display;stream_out_dummy;stream_out_duplicate;stream_out_es;stream_out_gather;stream_out_mosaic_bridge;
+                                 stream_out_record;stream_out_setid;stream_out_smem;stream_out_standard;stream_out_stats;stream_out_transcode;
+                                 mux_asf;mux_avi;mux_dummy;mux_mp4;mux_mpjpeg;mux_ogg;mux_ps;mux_ts;mux_wav;
+                                 access_output_dummy;access_output_file;access_output_http;access_output_livehttp;access_output_rist;access_output_shout;
+                                 access_output_srt;access_output_udp;twolame;edummy;ddummy;demuxdump;demux_chromecast" />
+    <!-- Inputs other than HTTP, and GnuTLS since Secure Transport handles HTTPS -->
+    <LibVLCUnusedPlugin Include="filesystem;directory_demux;archive;decomp;adf;attachment;access_concat;access_imem;imem;idummy;playlist;
+                                 cdda;vcd;dcp;libbluray;avaudiocapture;avcapture;screen;shm;ftp;sftp;nfs;satip;sdp;live555;rtp;rtpvideo;rist;
+                                 access_srt;access_mms;nsc;tcp;udp;vdr;adaptive;hds;gnutls" />
+    <!-- Scripting, discovery and metadata (tags come from MPD) -->
+    <LibVLCUnusedPlugin Include="lua;bonjour;upnp;taglib;folder;fingerprinter;addonsfsstorage;addonsvorepository" />
+
+    <None Remove="@(LibVLCUnusedPlugin->'$(PkgVideoLAN_LibVLC_Mac)/build/macos/osx-arm64/lib/vlc/plugins/lib%(Identity)_plugin.dylib')" />
+    <None Remove="@(LibVLCUnusedPlugin->'$(PkgVideoLAN_LibVLC_Mac)/build/macos/osx-x64/lib/vlc/plugins/lib%(Identity)_plugin.dylib')" />
+    <!-- With them go Blu-ray's Java menus and the Lua scripts -->
+    <None Remove="$(PkgVideoLAN_LibVLC_Mac)/build/macos/*/lib/vlc/plugins/*.jar;$(PkgVideoLAN_LibVLC_Mac)/build/macos/*/lib/vlc/share/lua/**" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Stylophone.Common\Stylophone.Common.csproj">
@@ -79,5 +135,10 @@
   </ItemGroup>
   <ItemGroup>
     <BundleResource Include="Resources\silence.wav" />
+    <BundleResource Include="Assets.car" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <PartialAppManifest Include="Info.MacCatalyst.plist" />
+    <BundleResource Include="AppIcon.icns" />
   </ItemGroup>
 </Project>

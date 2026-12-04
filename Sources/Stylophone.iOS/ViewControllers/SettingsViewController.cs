@@ -4,6 +4,7 @@ using System;
 
 using Foundation;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using Stylophone.Common.Interfaces;
 using Stylophone.Common.ViewModels;
 using Stylophone.iOS.Helpers;
 using Stylophone.Localization.Strings;
@@ -44,8 +45,9 @@ namespace Stylophone.iOS.ViewControllers
                 1 => Resources.SettingsLocalPlaybackHeader,
                 2 => Resources.SettingsOutputsHeader,
                 3 => Resources.SettingsDatabase,
-                4 => Resources.SettingsAnalytics,
-                5 => Resources.SettingsAbout,
+                4 => Resources.SettingsCustomization,
+                5 => Resources.SettingsAnalytics,
+                6 => Resources.SettingsAbout,
                 _ => "",
             };
         }
@@ -57,7 +59,7 @@ namespace Stylophone.iOS.ViewControllers
                 1 => Resources.SettingsLocalPlaybackText,
                 2 => Resources.SettingsOutputsText,
                 3 => Resources.SettingsAlbumArtText,
-                4 => Resources.SettingsApplyOnRestart,
+                5 => Resources.SettingsApplyOnRestart,
                 _ => "",
             };
         }
@@ -104,6 +106,8 @@ namespace Stylophone.iOS.ViewControllers
             Binder.BindButton(UpdateDatabaseButton, Resources.SettingsUpdateDbTitle, ViewModel.RescanDbCommand);
             Binder.BindButton(RateButton, Resources.RateAppPromptTitle, ViewModel.RateAppCommand);
 
+            SetupThemeButton();
+
             GithubButton.SetTitle(Resources.SettingsGithub, UIControlState.Normal);
             GithubButton.PrimaryActionTriggered += (s, e) =>
                 UIApplication.SharedApplication.OpenUrl(new NSUrl(Resources.SettingsGithubLink));
@@ -122,11 +126,42 @@ namespace Stylophone.iOS.ViewControllers
                 ViewModel.RetryConnection();
             };
 
+            // Line the server outputs up with the other rows by nuking their margins
+            ServerOutputsTable.PreservesSuperviewLayoutMargins = true;
+            ServerOutputsTable.InsetsLayoutMarginsFromSafeArea = false;
+            ServerOutputsTable.DirectionalLayoutMargins = NSDirectionalEdgeInsets.Zero;
+
             var outputsDataSource = new ServerOutputsDataSource(ServerOutputsTable, ViewModel.Outputs);
 
             ServerOutputsTable.DataSource = outputsDataSource;
             ServerOutputsTable.Delegate = outputsDataSource;
 
+        }
+        private void SetupThemeButton()
+        {
+            var themes = new (Theme Theme, string Title)[]
+            {
+                (Theme.Default, Resources.SettingsThemeDefault),
+                (Theme.Light, Resources.SettingsThemeLight),
+                (Theme.Dark, Resources.SettingsThemeDark),
+            };
+
+            var actions = themes.Select(t =>
+            {
+                var action = UIAction.Create(t.Title, null, null, _ => ViewModel.ElementTheme = t.Theme);
+                action.State = t.Theme == ViewModel.ElementTheme ? UIMenuElementState.On : UIMenuElementState.Off;
+                return action;
+            }).ToArray<UIMenuElement>();
+
+            // Line the pop-up indicator up with the switches of the other rows
+            var configuration = UIButtonConfiguration.PlainButtonConfiguration;
+            var insets = configuration.ContentInsets;
+            configuration.ContentInsets = new NSDirectionalEdgeInsets(insets.Top, insets.Leading, insets.Bottom, 0);
+
+            ThemeButton.Configuration = configuration;
+            ThemeButton.ShowsMenuAsPrimaryAction = true;
+            ThemeButton.ChangesSelectionAsPrimaryAction = true;
+            ThemeButton.Menu = UIMenu.Create(actions);
         }
     }
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -22,6 +23,9 @@ namespace Stylophone.Common.ViewModels
     {
         private NotifyCollectionChangedAction _previousAction;
         private int _oldId;
+
+        // Held while the queue is being updated with changes from the server, see UpdateQueueAsync
+        private readonly SemaphoreSlim _queueUpdateLock = new SemaphoreSlim(1, 1);
 
         private IDialogService _dialogService;
         private INotificationService _notificationService;
@@ -191,93 +195,120 @@ namespace Stylophone.Common.ViewModels
             else
                 _dispatcherService.ExecuteOnUIThreadAsync(() => Source.Clear());
         }
-        private async void MPDConnectionService_QueueChanged(object sender, EventArgs e)
+        private void MPDConnectionService_QueueChanged(object sender, EventArgs e) => _ = Task.Run(UpdateQueueAsync);
+
+        /// <summary>
+        /// Apply the changes made to the queue since our playlist version.
+        /// Updates run one at a time: overlapping ones would all start from the same version and interleave their changes,
+        /// and the first one to finish would listen to the collection again while the others still edit it, sending their edits to the server as moves.
+        /// </summary>
+        private async Task UpdateQueueAsync()
         {
-            // Ask for a new status ourselves as the shared ConnectionService one might not be up to date yet
-            var status = await _mpdService.SafelySendCommandAsync(new StatusCommand());
-            var newVersion = status?.Playlist;
+            await _queueUpdateLock.WaitAsync();
 
-            // Update the queue only if playlist versions differ
-            if (newVersion != null && newVersion != PlaylistVersion)
+            try
             {
-                _ = Task.Run(async () =>
+                // Ask for a new status ourselves as the shared ConnectionService one might not be up to date yet
+                var status = await _mpdService.SafelySendCommandAsync(new StatusCommand());
+                var newVersion = status?.Playlist;
+
+                // Update the queue only if playlist versions differ (an earlier update may have caught up already)
+                if (newVersion == null || newVersion == PlaylistVersion)
+                    return;
+
+                var response = await _mpdService.SafelySendCommandAsync(new PlChangesCommand(PlaylistVersion));
+
+                if (response == null)
+                    return;
+
+                Source.CollectionChanged -= Source_CollectionChanged;
+
+                try
                 {
-                    var response = await _mpdService.SafelySendCommandAsync(new PlChangesCommand(PlaylistVersion));
-
-                    if (response != null)
+                    // PlChanges gives the full list of files affected by the change.
+                    foreach (var f in response)
                     {
-                        Source.CollectionChanged -= Source_CollectionChanged;
+                        var trackVm = Source.Where(tvm => tvm.File.Id == f.Id).FirstOrDefault();
 
-                        // PlChanges gives the full list of files affected by the change.
-                        foreach (var f in response)
+                        // We might already be up to date
+                        if (Source.IndexOf(trackVm) == f.Position)
+                            continue;
+
+                        // Nw track
+                        if (trackVm == default)
                         {
-                            var trackVm = Source.Where(tvm => tvm.File.Id == f.Id).FirstOrDefault();
-
-                            // We might already be up to date
-                            if (Source.IndexOf(trackVm) == f.Position)
-                                continue;
-
-                            // Nw track
-                            if (trackVm == default)
-                            {
-                                trackVm = _trackVmFactory.GetTrackViewModel(f);
-                            }
-                            else await _dispatcherService.ExecuteOnUIThreadAsync(() =>
-                            {
-                                Source.Remove(trackVm);
-                            });
-
-                            await _dispatcherService.ExecuteOnUIThreadAsync(() =>
-                            {
-                                Source.Insert(f.Position, trackVm);
-                            });
+                            trackVm = _trackVmFactory.GetTrackViewModel(f);
                         }
-
-                        // To detect songs that were deleted at the end of the playlist, use playlistlength returned by status command.
-                        // (If the queue was cleared, PlaylistLength is 0.)
-                        var tracksToRemove = Source.Skip(status.PlaylistLength).ToList();
-
-                        await _dispatcherService.ExecuteOnUIThreadAsync(() => {
-                            Source.RemoveRange(tracksToRemove);
+                        else await _dispatcherService.ExecuteOnUIThreadAsync(() =>
+                        {
+                            Source.Remove(trackVm);
                         });
 
-                        Source.CollectionChanged += Source_CollectionChanged;
-
-                        // Update internal playlist version
-                        PlaylistVersion = newVersion.Value;
+                        await _dispatcherService.ExecuteOnUIThreadAsync(() =>
+                        {
+                            Source.Insert(f.Position, trackVm);
+                        });
                     }
-                });
+
+                    // To detect songs that were deleted at the end of the playlist, use playlistlength returned by status command.
+                    // (If the queue was cleared, PlaylistLength is 0.)
+                    var tracksToRemove = Source.Skip(status.PlaylistLength).ToList();
+
+                    await _dispatcherService.ExecuteOnUIThreadAsync(() => {
+                        Source.RemoveRange(tracksToRemove);
+                    });
+                }
+                finally
+                {
+                    Source.CollectionChanged += Source_CollectionChanged;
+                }
+
+                // Update internal playlist version
+                PlaylistVersion = newVersion.Value;
+            }
+            finally
+            {
+                _queueUpdateLock.Release();
             }
         }
 
         public async Task LoadInitialDataAsync()
         {
+            // Let updates in progress finish first, or they'd apply their changes over the reloaded queue
+            await _queueUpdateLock.WaitAsync();
             Source.CollectionChanged -= Source_CollectionChanged;
 
-            var tracks = new List<TrackViewModel>();
-            var response = await _mpdService.SafelySendCommandAsync(new PlaylistInfoCommand());
-
-            if (response != null)
-                foreach (var item in response)
-                {
-                    var trackVm = _trackVmFactory.GetTrackViewModel(item);
-                    tracks.Add(trackVm);
-                }
-
-            await _dispatcherService.ExecuteOnUIThreadAsync(() =>
+            try
             {
-                Source.Clear();
-                if (tracks.Count > 0)
-                    Source.AddRange(tracks);
-            });
+                // Get the playlist version before the queue: changes made in between come after it, so the next update applies them
+                var status = await _mpdService.SafelySendCommandAsync(new StatusCommand());
 
-            // Set our internal playlist version
-            var status = await _mpdService.SafelySendCommandAsync(new StatusCommand());
+                var tracks = new List<TrackViewModel>();
+                var response = await _mpdService.SafelySendCommandAsync(new PlaylistInfoCommand());
 
-            if (status != null)
-                PlaylistVersion = status.Playlist;
+                if (response != null)
+                    foreach (var item in response)
+                    {
+                        var trackVm = _trackVmFactory.GetTrackViewModel(item);
+                        tracks.Add(trackVm);
+                    }
 
-            Source.CollectionChanged += Source_CollectionChanged;
+                await _dispatcherService.ExecuteOnUIThreadAsync(() =>
+                {
+                    Source.Clear();
+                    if (tracks.Count > 0)
+                        Source.AddRange(tracks);
+                });
+
+                // Set our internal playlist version
+                if (status != null)
+                    PlaylistVersion = status.Playlist;
+            }
+            finally
+            {
+                Source.CollectionChanged += Source_CollectionChanged;
+                _queueUpdateLock.Release();
+            }
         }
     }
 }
